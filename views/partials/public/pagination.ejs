@@ -1,0 +1,56 @@
+<% 
+    const getUrl = (pageNum) => {
+        if (pageNum === 1) {
+            return paginationBase === '' ? '/' : paginationBase;
+        }
+        const base = paginationBase === '/' ? '' : paginationBase;
+        return `${base}/page/${pageNum}`;
+    }
+%>
+
+<% if (pagination.totalPages > 1) { %>
+    <nav class="pagination-nav" aria-label="Pagination Navigation">
+        
+        <% if (pagination.hasPrev) { %>
+            <a href="<%= getUrl(pagination.currentPage - 1) %>" 
+               aria-label="Go to previous page"
+               class="pagination-btn-base">
+               Prev
+            </a>
+        <% } else { %>
+            <span class="pagination-btn-disabled" aria-disabled="true" aria-label="Previous page disabled">
+                Prev
+            </span>
+        <% } %>
+
+        <ul class="flex items-center gap-2">
+            <% for(let i = 1; i <= pagination.totalPages; i++) { %>
+                <li>
+                    <% if (i === pagination.currentPage) { %>
+                        <span aria-current="page" aria-label="Page <%= i %>, current page" class="pagination-num-active">
+                            <%= i %>
+                        </span>
+                    <% } else { %>
+                        <a href="<%= getUrl(i) %>" 
+                           aria-label="Go to page <%= i %>"
+                           class="pagination-num-link">
+                           <%= i %>
+                        </a>
+                    <% } %>
+                </li>
+            <% } %>
+        </ul>
+
+        <% if (pagination.hasNext) { %>
+            <a href="<%= getUrl(pagination.currentPage + 1) %>" 
+               aria-label="Go to next page"
+               class="pagination-btn-base">
+               Next
+            </a>
+        <% } else { %>
+            <span class="pagination-btn-disabled" aria-disabled="true" aria-label="Next page disabled">
+                Next
+            </span>
+        <% } %>
+    </nav>
+<% } %>

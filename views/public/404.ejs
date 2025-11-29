@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 // Page Not Found</title>
+    <%- include('../partials/public/assets') %>
+</head>
+<body class="app-body">
+    <div class="layout-wrapper-center">
+        
+        <div class="error-card">
+            
+            <div class="mb-6">
+                <i class="fa-solid fa-triangle-exclamation error-icon"></i>
+            </div>
+
+            <h1 class="error-title">
+                404
+            </h1>
+            
+            <h2 class="error-subtitle">Page Not Found</h2>
+            
+            <p class="error-message">
+                The resource you are looking for has been moved, deleted, or never existed in this timeline.
+            </p>
+
+            <div class="error-actions">
+                <a href="/" class="btn-error-home">
+                    <i class="fa-solid fa-house mr-2"></i> Return Home
+                </a>
+                <button onclick="history.back()" class="btn-error-back">
+                    &larr; Go Back
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+</body>
+</html>

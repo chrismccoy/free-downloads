@@ -1,0 +1,82 @@
+<%
+const created = item.createdAt || item.created_at || item.created || item.createdOn || null;
+%>
+
+<article class="card-article">
+    
+    <div class="card-img-wrapper">
+        <div class="card-placeholder">
+            <% if (item.images && item.images.length > 0) { %>
+                <img src="<%= item.images[0] %>" alt="<%= item.name %> Preview" class="card-img" loading="lazy">
+            <% } else { %>
+                <div class="text-gray-300 text-6xl" aria-hidden="true"><i class="fa-solid fa-image"></i></div>
+            <% } %>
+            
+            <div class="card-overlay">
+                <a href="/item/<%= item.slug %>" class="card-btn-details" aria-label="View details for <%= item.name %>">
+                    <i class="fa-solid fa-eye mr-2" aria-hidden="true"></i>Details
+                </a>
+                <a href="/item/<%= item.slug %>/download" rel="nofollow" class="card-btn-download" aria-label="Download <%= item.name %>">
+                    <i class="fa-solid fa-download mr-2" aria-hidden="true"></i>Download
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-content">
+        <div class="mb-4">
+	    <% if (created) { %>
+		<p class="text-xs text-gray-800 mt-1">
+			<i class="fa-regular fa-calendar mr-1" aria-hidden="true"></i>
+			<%= formatDateTime(item.createdAt ?? item.created_at ?? item.created ?? item.createdOn) %>
+		</p>
+	     <% } %>
+
+            <h3 class="card-title mt-2">
+                <a href="/item/<%= item.slug %>" class="card-title-link">
+                    <%= item.name %>
+                </a>
+            </h3>
+
+            <% if(item.title && item.title !== item.name) { %>
+                <p class="card-meta-subtitle"><%= item.title %></p>
+            <% } %>
+        </div>
+        
+        <div class="card-footer">
+            
+            <div class="card-cat-wrapper">
+                <% 
+                    const activeSlug = typeof activeCategorySlug !== 'undefined' ? activeCategorySlug : null;
+                    const isCatActive = item.category && item.category.slug === activeSlug;
+                %>
+
+                <% if(item.category) { %>
+                    <a href="/category/<%= item.category.slug %>" 
+                       class="<%= isCatActive ? 'card-cat-link-active' : 'card-cat-link-inactive' %>"
+                       aria-label="Category: <%= item.category.name %>">
+                        <i class="<%= item.category.icon %> <%= isCatActive ? 'text-white' : '' %>" aria-hidden="true"></i>
+                        <span class="truncate"><%= item.category.name %></span>
+                    </a>
+                <% } else { %>
+                    <span class="card-cat-uncategorized">Uncategorized</span>
+                <% } %>
+            </div>
+
+            <div class="card-tag-wrapper">
+                <% 
+                    const currentTag = typeof tag !== 'undefined' ? tag : null; 
+                %>
+
+                <% if (item.tags && item.tags.length > 0) { %>
+                    <% item.tags.forEach(t => { %>
+                        <a href="/tag/<%= encodeURIComponent(t) %>" class="card-tag-link <%= t === currentTag ? 'bg-lime-300' : 'bg-paper' %>" aria-label="Tag: <%= t %>">
+                            <i class="fa-solid fa-hashtag text-[8px]" aria-hidden="true"></i>
+                            <span><%= t %></span>
+                        </a>
+                    <% }) %>
+                <% } %>
+            </div>
+	</div>
+    </div>
+</article>

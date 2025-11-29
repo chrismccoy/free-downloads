@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories // Admin</title>
+    <%- include('../partials/public/assets') %>
+</head>
+<body class="app-body">
+    <%- include('../partials/admin/header') %>
+    
+    <div class="admin-container">
+        
+        <section class="admin-section-card">
+            <h2 class="admin-section-title">
+                <i class="fa-solid fa-tag text-brand mr-2" aria-hidden="true"></i> New Category
+            </h2>
+            
+            <form action="/admin/categories/add" method="POST" class="admin-form-row">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                
+                <div class="admin-form-group">
+                    <label for="cat-name" class="sr-only">Category Name</label>
+                    <input 
+                        type="text" 
+                        id="cat-name"
+                        name="name" 
+                        placeholder="CATEGORY NAME..." 
+                        required 
+                        class="admin-input"
+                    >
+                </div>
+                
+                <div class="admin-form-group">
+                    <label for="cat-icon" class="sr-only">Icon Class</label>
+                    <input 
+                        type="text" 
+                        id="cat-icon"
+                        name="icon" 
+                        placeholder="ICON CLASS (e.g. fa-solid fa-code)..." 
+                        class="admin-input"
+                    >
+                </div>
+                
+                <button type="submit" class="admin-btn-primary">
+                    Add
+                </button>
+            </form>
+        </section>
+
+        <section id="details-area">
+            <h2 class="admin-list-header">Existing Categories</h2>
+            
+            <div class="admin-cat-grid">
+                <% categories.forEach(cat => { %>
+                    <article class="admin-cat-card group detail-row">
+                        
+                        <div class="admin-cat-info">
+                            <div class="admin-cat-icon" aria-hidden="true">
+                                <i class="<%= cat.icon %>"></i>
+                            </div>
+                            <div>
+                                <h3 class="admin-cat-name"><%= cat.name %></h3>
+                                <p class="admin-cat-slug">/<%= cat.slug %></p>
+                            </div>
+                        </div>
+
+                        <div class="admin-cat-actions">
+                            <a
+                                href="/admin/categories/edit/<%= cat.id %>"
+                                class="admin-cat-btn-edit"
+                                aria-label="Edit <%= cat.name %>"
+                            >
+                                <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                            </a>
+
+                            <div>
+                                <div class="default-actions">
+                                    <button
+                                        type="button"
+                                        class="admin-cat-btn-delete delete-init"
+                                        aria-label="Delete <%= cat.name %>"
+                                    >
+                                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+
+                                <div class="confirm-actions admin-confirm-box">
+                                    <span class="admin-confirm-text">SURE?</span>
+
+                                    <form
+                                        action="/admin/categories/delete/<%= cat.id %>"
+                                        method="POST"
+                                        class="inline"
+                                    >
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button
+                                            type="submit"
+                                            class="admin-btn-confirm-yes"
+                                            aria-label="Confirm delete <%= cat.name %>"
+                                        >
+                                            Yes
+                                        </button>
+                                    </form>
+
+                                    <button
+                                        type="button"
+                                        class="admin-btn-confirm-no delete-cancel"
+                                        aria-label="Cancel delete"
+                                    >
+                                        No
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                <% }) %>
+            </div>
+        </section>
+    </div>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<header class="header-wrapper" role="banner">
+    <div class="header-inner">
+        <div class="header-nav-container">
+
+            <nav class="header-nav-list" aria-label="Main Navigation">
+                    <% 
+                        const isHome = (typeof paginationBase !== 'undefined' && (paginationBase === '/' || paginationBase === '')) 
+                                       || (typeof currentPath !== 'undefined' && currentPath === '/');
+                    %>
+                <a href="/" class="<%= isHome ? 'nav-item-active' : 'nav-item-inactive' %>" aria-current="<%= isHome ? 'page' : 'false' %>">
+                    <i class="fa-solid fa-download mr-2" aria-hidden="true"></i>Free Tailwind Templates
+                </a>
+                <a href="https://tailwindcss.com" target="_blank" class="nav-item-inactive" aria-label="Visit Tailwind CSS website">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-2" aria-hidden="true"></i>Tailwind Framework
+                </a>
+            </nav>
+        </div>
+
+        <div class="search-wrapper">
+            <form action="/" method="GET" role="search">
+                <label for="search" class="sr-only">Search Templates</label>
+                <input
+                    id="search"
+                    type="text"
+                    name="search"
+                    placeholder="SEARCH..."
+                    value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+                    class="search-input"
+                    aria-label="Search"
+                />
+                <button type="submit" class="search-btn" aria-label="Submit Search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</header>

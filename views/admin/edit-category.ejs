@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Category // Admin</title>
+    <%- include('../partials/public/assets') %>
+</head>
+<body class="app-body">
+    <%- include('../partials/admin/header') %>
+    
+    <div class="admin-form-container">
+        
+        <div class="admin-form-card">
+            
+            <h1 class="admin-form-title">Edit Category</h1>
+            
+            <form action="/admin/categories/edit/<%= category.id %>" method="POST" class="space-y-6">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                
+                <div>
+                    <label for="cat-name" class="admin-form-label">Name</label>
+                    <input 
+                        type="text" 
+                        id="cat-name"
+                        name="name" 
+                        value="<%= category.name %>" 
+                        required 
+                        class="admin-input-lg"
+                    >
+                </div>
+                
+                <div>
+                    <label for="cat-icon" class="admin-form-label">Font Awesome Icon Class</label>
+                    <div class="admin-icon-preview-row">
+                        <div class="admin-icon-preview" aria-hidden="true">
+                            <i class="<%= category.icon %>"></i>
+                        </div>
+                        <div class="admin-form-group">
+                            <input 
+                                type="text" 
+                                id="cat-icon"
+                                name="icon" 
+                                value="<%= category.icon %>" 
+                                class="admin-input-lg"
+                            >
+                            <p class="admin-form-hint">Example: fa-solid fa-code</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-form-actions">
+                    <button type="submit" class="admin-btn-save">
+                        Save Changes
+                    </button>
+                    
+                    <a href="/admin/categories" class="admin-btn-cancel">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

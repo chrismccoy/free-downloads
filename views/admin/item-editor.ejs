@@ -1,0 +1,644 @@
+<%
+    const toDate = (v) => {
+        if (!v) return null;
+        if (v instanceof Date) return v;
+
+        if (typeof v === "number") {
+            return new Date(v < 1e12 ? v * 1000 : v);
+        }
+
+        if (typeof v === "string") {
+            const trimmed = v.trim();
+            if (!trimmed) return null;
+
+            const asNum = Number(trimmed);
+            if (!Number.isNaN(asNum) && trimmed.length >= 9) {
+                return new Date(asNum < 1e12 ? asNum * 1000 : asNum);
+            }
+
+            const normalized = trimmed.includes("T")
+                ? trimmed
+                : trimmed.replace(" ", "T");
+
+            const d = new Date(normalized);
+            return Number.isNaN(d.getTime()) ? null : d;
+        }
+
+        return null;
+    };
+
+    const formatDateTime = (v) => {
+        const d = toDate(v);
+        if (!d) return "N/A";
+        return d.toLocaleString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    };
+
+    const createdVal =
+        item.createdAt || item.created_at || item.created || item.createdOn || null;
+    const updatedVal =
+        item.updatedAt || item.updated_at || item.updated || item.updatedOn || null;
+
+    const isHtml = Boolean(item.filePath && item.filePath.endsWith(".html"));
+    const hasMultipleImages = Boolean(item.images && item.images.length > 1);
+%>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit: <%= item.name %> // Admin</title>
+    <%- include('../partials/public/assets') %>
+</head>
+<body class="app-body">
+    <%- include('../partials/admin/header') %>
+
+    <div class="admin-container">
+        <nav class="admin-editor-breadcrumb" aria-label="Breadcrumb">
+            <a href="/admin/dashboard" class="admin-editor-breadcrumb-link">
+                <i class="fa-solid fa-home" aria-hidden="true"></i>
+            </a>
+            <span class="admin-editor-breadcrumb-sep">/</span>
+            <a href="/admin/dashboard" class="admin-editor-breadcrumb-link">
+                Dashboard
+            </a>
+            <span class="admin-editor-breadcrumb-sep">/</span>
+            <span class="admin-editor-breadcrumb-current"><%= item.name %></span>
+        </nav>
+
+        <div id="error-container" class="hidden admin-alert-error" role="alert">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <span id="error-message">Error</span>
+        </div>
+
+        <form
+            action="/admin/item/<%= item.id %>/upsert?_csrf=<%= encodeURIComponent(csrfToken) %>"
+            method="POST"
+            enctype="multipart/form-data"
+            id="editor-form"
+        >
+            <div id="details-area" class="admin-editor-grid">
+                <div class="admin-editor-main">
+                    <section class="admin-editor-card" aria-label="Basic Information">
+                        <div class="admin-editor-card-header">
+                            <h2 class="admin-editor-card-title">
+                                <i class="fa-solid fa-file-lines text-brand" aria-hidden="true"></i>
+                                Basic Information
+                            </h2>
+
+                            <a
+                                href="/item/<%= item.slug %>"
+                                target="_blank"
+                                rel="noopener"
+                                class="admin-editor-preview-link"
+                            >
+                                <i class="fa-solid fa-external-link-alt" aria-hidden="true"></i>
+                                Preview
+                            </a>
+                        </div>
+
+                        <div class="admin-editor-card-body">
+                            <div class="admin-editor-field">
+                                <label for="item-name" class="admin-editor-label">
+                                    Name <span class="admin-editor-required">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    id="item-name"
+                                    name="name"
+                                    value="<%= item.name %>"
+                                    required
+                                    class="admin-editor-input-lg"
+                                    placeholder="TEMPLATE NAME..."
+                                >
+                                <p class="admin-editor-hint">
+                                    Slug: <code>/<%= item.slug %></code>
+                                </p>
+                            </div>
+
+                            <div class="admin-editor-row">
+                                <div class="admin-editor-field">
+                                    <label for="item-title" class="admin-editor-label">
+                                        Subtitle / Tagline
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="item-title"
+                                        name="title"
+                                        value="<%= item.title || '' %>"
+                                        class="admin-editor-input"
+                                        placeholder="A short description or tagline..."
+                                    >
+                                </div>
+
+                                <div class="admin-editor-field">
+                                    <label for="item-external" class="admin-editor-label">
+                                        External Preview URL
+                                    </label>
+                                    <input
+                                        type="url"
+                                        id="item-external"
+                                        name="externalLink"
+                                        value="<%= item.externalLink || '' %>"
+                                        class="admin-editor-input"
+                                        placeholder="https://example.com/demo"
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="admin-editor-card" aria-label="Content">
+                        <div class="admin-editor-card-header">
+                            <h2 class="admin-editor-card-title">
+                                <i class="fa-solid fa-align-left text-brand" aria-hidden="true"></i>
+                                Content
+                            </h2>
+
+                            <div class="flex gap-2">
+                                <button type="button" id="md-trigger" class="admin-btn-view">
+                                    <i class="fa-solid fa-file-arrow-up mr-1" aria-hidden="true"></i>
+                                    Load .md
+                                </button>
+                                <input type="file" id="md-file" class="hidden" accept=".md">
+                            </div>
+                        </div>
+
+                        <div class="admin-editor-card-body">
+                            <div class="admin-editor-field">
+                                <label for="item-content" class="admin-editor-label">
+                                    Description (Markdown Supported)
+                                </label>
+                                <textarea
+                                    id="item-content"
+                                    name="content"
+                                    class="admin-editor-textarea-lg"
+                                    placeholder="Write a detailed description..."
+                                ><%= item.content || '' %></textarea>
+                                <p class="admin-editor-hint">
+                                    Supports Markdown formatting: **bold**, *italic*, [links](url), etc.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="admin-editor-card" aria-label="Images">
+                        <div class="admin-editor-card-header">
+                            <h2 class="admin-editor-card-title">
+                                <i class="fa-solid fa-images text-brand" aria-hidden="true"></i>
+                                Images
+                            </h2>
+                        </div>
+
+                        <div class="admin-editor-card-body">
+                            <% if (item.images && item.images.length > 0) { %>
+                                <div class="admin-editor-images-grid" id="images-grid">
+                                    <% item.images.forEach((img, index) => { %>
+                                        <div
+                                            class="admin-editor-image-item group detail-row"
+                                            data-index="<%= index %>"
+                                        >
+                                            <img
+                                                src="<%= img %>"
+                                                alt="Screenshot <%= index + 1 %>"
+                                                class="admin-editor-image-preview"
+                                            >
+
+                                            <div class="admin-editor-image-actions">
+                                                <div class="default-actions flex items-center gap-2">
+                                                    <% if (hasMultipleImages) { %>
+                                                        <button
+                                                            type="button"
+                                                            class="admin-editor-image-btn"
+                                                            onclick="moveImage(<%= index %>, -1)"
+                                                            title="Move Left"
+                                                            <%= index === 0 ? 'disabled' : '' %>
+                                                            data-move="left"
+                                                        >
+                                                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            class="admin-editor-image-btn"
+                                                            onclick="moveImage(<%= index %>, 1)"
+                                                            title="Move Right"
+                                                            <%= index === item.images.length - 1 ? 'disabled' : '' %>
+                                                            data-move="right"
+                                                        >
+                                                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                                        </button>
+                                                    <% } %>
+
+                                                    <button
+                                                        type="button"
+                                                        class="admin-editor-image-btn-danger delete-init"
+                                                        title="Remove"
+                                                        aria-label="Remove this image"
+                                                    >
+                                                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                                    </button>
+                                                </div>
+
+                                                <div class="confirm-actions admin-confirm-box">
+                                                    <span class="admin-confirm-text">SURE?</span>
+
+                                                    <button
+                                                        type="button"
+                                                        class="admin-btn-confirm-yes"
+                                                        onclick="removeImageRow(this)"
+                                                    >
+                                                        Yes
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        class="admin-btn-confirm-no delete-cancel"
+                                                    >
+                                                        No
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <input type="hidden" name="existingImages" value="<%= img %>">
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } else { %>
+                                <div class="admin-empty-state" id="no-images">
+                                    No images uploaded yet.
+                                </div>
+                            <% } %>
+
+                            <div
+                                id="dz-images"
+                                class="admin-editor-upload-box"
+                                role="button"
+                                tabindex="0"
+                                aria-label="Upload images"
+                            >
+                                <div class="admin-editor-upload-icon" aria-hidden="true">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <p class="admin-editor-upload-text">
+                                    Drop New Images (or click)
+                                </p>
+
+                                <input
+                                    type="file"
+                                    name="newImages"
+                                    id="newImages"
+                                    multiple
+                                    accept="image/*"
+                                    class="admin-editor-upload-input"
+                                >
+                            </div>
+
+                            <div id="preview-images" class="mt-2 space-y-1"></div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="admin-editor-sidebar">
+                    <section class="admin-editor-card" aria-label="Details">
+                        <div class="admin-editor-card-header">
+                            <h2 class="admin-editor-card-title">
+                                <i class="fa-solid fa-circle-info text-brand" aria-hidden="true"></i>
+                                Details
+                            </h2>
+                        </div>
+
+                        <div class="admin-editor-card-body">
+                            <div class="space-y-2">
+                                <div class="admin-editor-meta-item">
+                                    <i class="fa-solid fa-calendar" aria-hidden="true"></i>
+                                    <span>Created: <%= formatDateTime(createdVal) %></span>
+                                </div>
+                                <div class="admin-editor-meta-item">
+                                    <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                                    <span>Updated: <%= formatDateTime(updatedVal) %></span>
+                                </div>
+                            </div>
+
+                            <div class="admin-editor-actions">
+                                <button type="submit" class="admin-btn-save-primary">
+                                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                    Save
+                                </button>
+
+                                <a href="/admin/dashboard" class="admin-btn-save-draft">
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                    Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="admin-editor-card" aria-label="Category">
+                        <div class="admin-editor-card-header">
+                            <h2 class="admin-editor-card-title">
+                                <i class="fa-solid fa-folder text-brand" aria-hidden="true"></i>
+                                Category
+                            </h2>
+                        </div>
+
+                        <div class="admin-editor-card-body">
+                            <div class="admin-editor-field">
+                                <label for="item-category" class="sr-only">Category</label>
+                                <select
+                                    id="item-category"
+                                    name="categoryId"
+                                    class="admin-editor-select"
+                                >
+                                    <option value="">-- No Category --</option>
+                                    <% if (locals.categories) { %>
+                                        <% categories.forEach(cat => { %>
+                                            <option
+                                                value="<%= cat.id %>"
+                                                <%= item.categoryId === cat.id ? 'selected' : '' %>
+                                            >
+                                                <%= cat.name %>
+                                            </option>
+                                        <% }) %>
+                                    <% } %>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="admin-editor-card" aria-label="Tags">
+                        <div class="admin-editor-card-header">
+                            <h2 class="admin-editor-card-title">
+                                <i class="fa-solid fa-hashtag text-brand" aria-hidden="true"></i>
+                                Tags
+                            </h2>
+                        </div>
+
+                        <div class="admin-editor-card-body">
+                            <div class="admin-editor-field">
+                                <label for="tags-input" class="admin-editor-label">Add Tags</label>
+
+                                <div class="admin-editor-tags-container" id="tags-container">
+                                    <% if (item.tags && item.tags.length > 0) { %>
+                                        <% item.tags.forEach(tag => { %>
+                                            <span class="admin-editor-tag" data-tag="<%= tag %>">
+                                                <%= tag %>
+                                                <button
+                                                    type="button"
+                                                    class="admin-editor-tag-remove"
+                                                    onclick="removeTag(this)"
+                                                    aria-label="Remove tag <%= tag %>"
+                                                >
+                                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                                </button>
+                                                <input type="hidden" name="tags[]" value="<%= tag %>">
+                                            </span>
+                                        <% }) %>
+                                    <% } %>
+
+                                    <input
+                                        type="text"
+                                        id="tags-input"
+                                        class="admin-editor-tag-input"
+                                        placeholder="Type and press Enter..."
+                                        onkeydown="handleTagInput(event)"
+                                    >
+                                </div>
+
+                                <p class="admin-editor-hint">Press Enter or comma to add a tag.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="admin-editor-card" aria-label="Download File">
+                        <div class="admin-editor-card-header">
+                            <h2 class="admin-editor-card-title">
+                                <i class="fa-solid fa-file-zipper text-brand" aria-hidden="true"></i>
+                                Download File
+                            </h2>
+                        </div>
+
+                        <div class="admin-editor-card-body">
+                            <% if (item.filePath) { %>
+                                <div class="admin-editor-filepath">
+                                    <i
+                                        class="<%= isHtml ? 'fa-solid fa-code' : 'fa-solid fa-file-zipper' %> admin-editor-filepath-icon"
+                                        aria-hidden="true"
+                                    ></i>
+                                    <span class="admin-editor-filepath-text">
+                                        <%= item.filePath.split('/').pop() %>
+                                    </span>
+                                    <span class="admin-editor-filepath-badge">Active</span>
+                                </div>
+                            <% } else { %>
+                                <div class="admin-editor-filepath">
+                                    <i class="fa-solid fa-file admin-editor-filepath-icon" aria-hidden="true"></i>
+                                    <span class="admin-editor-filepath-text">No file uploaded</span>
+                                    <span class="admin-editor-filepath-empty">Empty</span>
+                                </div>
+                            <% } %>
+
+                            <% if (isHtml) { %>
+                                <button
+                                    type="button"
+                                    id="btn-screenshot"
+                                    data-item-id="<%= item.id %>"
+                                    data-csrf-token="<%= csrfToken %>"
+                                    class="admin-btn-primary w-full mt-4"
+                                >
+                                    <i class="fa-solid fa-camera mr-2" aria-hidden="true"></i>
+                                    Generate Screenshot
+                                </button>
+                            <% } %>
+
+                            <div
+                                id="dz-file"
+                                class="admin-editor-upload-box mt-4"
+                                role="button"
+                                tabindex="0"
+                                aria-label="Upload or replace file"
+                            >
+                                <div class="admin-editor-upload-icon" aria-hidden="true">
+                                    <i class="fa-solid fa-file-arrow-up"></i>
+                                </div>
+                                <p class="admin-editor-upload-text">
+                                    Upload / Replace File (or click)
+                                </p>
+
+                                <input
+                                    type="file"
+                                    name="productFile"
+                                    id="productFile"
+                                    class="admin-editor-upload-input"
+                                    accept=".html,.zip,.rar"
+                                >
+                            </div>
+
+                            <div id="preview-file" class="mt-2 text-xs"></div>
+                        </div>
+                    </section>
+
+                    <section class="admin-editor-card border-red-500 detail-row" aria-label="Danger Zone">
+                        <div class="admin-editor-card-header">
+                            <h2 class="admin-editor-card-title text-red-600">
+                                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                Danger Zone
+                            </h2>
+                        </div>
+
+                        <div class="admin-editor-card-body">
+                            <p class="admin-editor-hint">
+                                Permanently delete this item and all associated data.
+                            </p>
+
+                            <div class="default-actions">
+                                <button
+                                    type="button"
+                                    class="admin-btn-delete-item w-full delete-init"
+                                >
+                                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                    Delete Item
+                                </button>
+                            </div>
+
+                            <div class="confirm-actions admin-confirm-box">
+                                <span class="admin-confirm-text">SURE?</span>
+
+                                <button
+                                    type="submit"
+                                    class="admin-btn-confirm-yes"
+                                    formaction="/admin/items/delete/<%= item.id %>?_csrf=<%= encodeURIComponent(csrfToken) %>"
+                                    formmethod="POST"
+                                >
+                                    Yes
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="admin-btn-confirm-no delete-cancel"
+                                >
+                                    No
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function handleTagInput(event) {
+            if (event.key === "Enter" || event.key === ",") {
+                event.preventDefault();
+                const input = event.target;
+                const value = input.value.trim().replace(",", "").toLowerCase();
+
+                if (value && !tagExists(value)) {
+                    addTag(value);
+                }
+                input.value = "";
+            }
+        }
+
+        function tagExists(tag) {
+            const container = document.getElementById("tags-container");
+            return container.querySelector(`[data-tag="${tag}"]`) !== null;
+        }
+
+        function addTag(tag) {
+            const container = document.getElementById("tags-container");
+            const input = document.getElementById("tags-input");
+
+            const tagEl = document.createElement("span");
+            tagEl.className = "admin-editor-tag";
+            tagEl.dataset.tag = tag;
+            tagEl.innerHTML = `
+                ${tag}
+                <button type="button" class="admin-editor-tag-remove" onclick="removeTag(this)" aria-label="Remove tag ${tag}">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+                <input type="hidden" name="tags[]" value="${tag}">
+            `;
+
+            container.insertBefore(tagEl, input);
+        }
+
+        function removeTag(button) {
+            button.closest(".admin-editor-tag").remove();
+        }
+
+        function removeImageRow(btn) {
+            const row = btn.closest(".admin-editor-image-item");
+            if (!row) return;
+
+            row.remove();
+            reindexImages();
+
+            const grid = document.getElementById("images-grid");
+            const emptyState = document.getElementById("no-images");
+
+            if (grid && grid.children.length === 0 && emptyState) {
+                emptyState.classList.remove("hidden");
+            }
+        }
+
+        function moveImage(index, direction) {
+            const grid = document.getElementById("images-grid");
+            if (!grid) return;
+
+            const items = Array.from(grid.children);
+            const newIndex = index + direction;
+
+            if (newIndex >= 0 && newIndex < items.length) {
+                const item = items[index];
+                const target = items[newIndex];
+
+                if (direction === -1) {
+                    grid.insertBefore(item, target);
+                } else {
+                    grid.insertBefore(target, item);
+                }
+
+                reindexImages();
+            }
+        }
+
+        function reindexImages() {
+            const grid = document.getElementById("images-grid");
+            if (!grid) return;
+
+            const items = Array.from(grid.children);
+            const lastIndex = items.length - 1;
+
+            items.forEach((item, i) => {
+                item.dataset.index = i;
+
+                // Update moveImage onclick handlers AND disabled state
+                const leftBtn = item.querySelector("button[data-move='left']");
+                const rightBtn = item.querySelector("button[data-move='right']");
+
+                if (leftBtn) {
+                    leftBtn.setAttribute("onclick", `moveImage(${i}, -1)`);
+                    if (i === 0) leftBtn.setAttribute("disabled", "disabled");
+                    else leftBtn.removeAttribute("disabled");
+                }
+
+                if (rightBtn) {
+                    rightBtn.setAttribute("onclick", `moveImage(${i}, 1)`);
+                    if (i === lastIndex) rightBtn.setAttribute("disabled", "disabled");
+                    else rightBtn.removeAttribute("disabled");
+                }
+            });
+        }
+    </script>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<% if (typeof isHtml !== 'undefined' && isHtml) { %>
+    <section class="mt-8" aria-label="Live Preview and Code" id="preview-section">
+        <div class="preview-header">
+            <h2 class="preview-title">
+                Live Preview &amp; Code
+            </h2>
+        </div>
+
+        <div class="preview-box">
+            <div class="preview-toolbar" role="toolbar" aria-label="Preview Toolbar">
+                <div class="flex gap-2" role="tablist" aria-label="View Mode">
+                    <button onclick="previewModule.switchTab('code')" id="tab-code" type="button" role="tab" aria-selected="true" aria-controls="view-code" class="preview-tab-active">
+                        <i class="fa-solid fa-code mr-2" aria-hidden="true"></i>Code
+                    </button>
+
+                    <button onclick="previewModule.switchTab('preview')" id="tab-preview" type="button" role="tab" aria-selected="false" aria-controls="view-preview" class="preview-tab-inactive">
+                        <i class="fa-solid fa-eye mr-2" aria-hidden="true"></i>Preview
+                    </button>
+                </div>
+
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <% if (item.filePath) { %>
+                        <a href="/item/<%= item.slug %>/download" class="preview-action-btn" aria-label="Download source file">
+                            <span>Download</span>
+                            <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
+                        </a>
+                    <% } %>
+                    
+                    <button onclick="previewModule.copyCode()" type="button" class="preview-action-btn" aria-label="Copy code to clipboard">
+                        <span id="copy-text">Copy</span>
+                        <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative h-[600px]">
+                <div id="view-code" role="tabpanel" aria-labelledby="tab-code" class="absolute inset-0 bg-black">
+                    <pre class="code-display" tabindex="0"><code id="code-target">Loading code...</code></pre>
+                </div>
+
+                <div id="view-preview" role="tabpanel" aria-labelledby="tab-preview" aria-hidden="true" class="hidden absolute inset-0 bg-paper">
+                    <iframe src="<%= previewUrl %>" class="preview-iframe" title="Live Template Preview" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const previewModule = (() => {
+            const previewUrl = "<%= previewUrl %>";
+            let codeLoaded = false;
+
+            document.addEventListener('DOMContentLoaded', () => {
+                if (previewUrl && !codeLoaded) {
+                    fetchCode();
+                }
+            });
+
+            async function fetchCode() {
+                try {
+                    const response = await fetch(previewUrl);
+                    const text = await response.text();
+                    document.getElementById('code-target').textContent = text;
+                    codeLoaded = true;
+                } catch (err) {
+                    document.getElementById('code-target').textContent = "Error loading code snippet.";
+                }
+            }
+
+            async function switchTab(tabName) {
+                const previewBtn = document.getElementById("tab-preview");
+                const codeBtn = document.getElementById("tab-code");
+                const viewPreview = document.getElementById("view-preview");
+                const viewCode = document.getElementById("view-code");
+
+                const activeClass = "preview-tab-active";
+                const inactiveClass = "preview-tab-inactive";
+
+                if (tabName === "preview") {
+                    viewPreview.classList.remove("hidden");
+                    viewPreview.setAttribute("aria-hidden", "false");
+                    
+                    viewCode.classList.add("hidden");
+                    viewCode.setAttribute("aria-hidden", "true");
+
+                    previewBtn.setAttribute("aria-selected", "true");
+                    codeBtn.setAttribute("aria-selected", "false");
+
+                    previewBtn.className = activeClass;
+                    codeBtn.className = inactiveClass;
+                } else {
+                    viewPreview.classList.add("hidden");
+                    viewPreview.setAttribute("aria-hidden", "true");
+
+                    viewCode.classList.remove("hidden");
+                    viewCode.setAttribute("aria-hidden", "false");
+
+                    codeBtn.setAttribute("aria-selected", "true");
+                    previewBtn.setAttribute("aria-selected", "false");
+
+                    previewBtn.className = inactiveClass;
+                    codeBtn.className = activeClass;
+
+                    if (!codeLoaded && previewUrl) {
+                        await fetchCode();
+                    }
+                }
+            }
+
+            async function copyCode() {
+                let textToCopy = document.getElementById('code-target').textContent;
+                
+                if (!codeLoaded && previewUrl) {
+                    try {
+                        const response = await fetch(previewUrl);
+                        textToCopy = await response.text();
+                        document.getElementById('code-target').textContent = textToCopy;
+                        codeLoaded = true;
+                    } catch(err) {
+                        alert("Could not fetch code to copy.");
+                        return;
+                    }
+                }
+
+                const copyTextLabel = document.getElementById("copy-text");
+
+                try {
+                    await navigator.clipboard.writeText(textToCopy);
+                    const originalText = copyTextLabel.innerText;
+                    copyTextLabel.innerText = "COPIED!";
+                    setTimeout(() => {
+                        copyTextLabel.innerText = originalText;
+                    }, 2000);
+                } catch (err) {
+                    console.error("Failed to copy text: ", err);
+                    alert("Failed to copy code");
+                }
+            }
+
+            return {
+                switchTab,
+                copyCode
+            };
+        })();
+    </script>
+<% } %>

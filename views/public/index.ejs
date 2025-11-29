@@ -1,0 +1,100 @@
+<% 
+    const siteUrl = 'https://free-templates.net'; 
+    const isSearch = typeof searchQuery !== 'undefined' && searchQuery;
+    const pagePath = pagination.currentPage > 1 ? `/page/${pagination.currentPage}` : '';
+    const currentUrl = `${siteUrl}${pagePath}`;
+    
+    let metaTitle = `Free Tailwind Templates // ${pageTitle}`;
+    let metaDesc = "A collection of free, open-source Tailwind CSS templates for your next project.";
+    
+    if (isSearch) {
+        metaTitle = `Search: ${searchQuery} // Free Tailwind Templates`;
+        metaDesc = `Search results for "${searchQuery}".`;
+    }
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= metaTitle %></title>
+    
+    <meta name="description" content="<%= metaDesc %>">
+    <% if (isSearch) { %>
+        <meta name="robots" content="noindex, follow" />
+    <% } else { %>
+        <link rel="canonical" href="<%= currentUrl %>" />
+        <meta name="robots" content="index, follow" />
+    <% } %>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="<%= metaTitle %>" />
+    <meta property="og:description" content="<%= metaDesc %>" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "url": "<%= siteUrl %>",
+      "name": "Free Templates"
+    }
+    </script>
+
+    <%- include('../partials/public/assets') %>
+</head>
+<body class="app-body">
+    <div class="layout-wrapper">
+        
+        <%- include('../partials/public/sidebar') %>
+
+        <div class="content-column">
+            
+            <%- include('../partials/public/header') %>
+
+            <main class="main-container">
+                
+                <section class="mb-6" aria-labelledby="page-title">
+                    <div class="page-header-card">
+                        <h1 id="page-title" class="page-title">
+                            Free Tailwind Templates
+                        </h1>
+                        
+                        <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+                             <p class="page-subtitle" role="status">Found <%= pagination.totalItems %> results for "<%= searchQuery %>"</p>
+                             <a href="/" class="btn-clear-search" aria-label="Clear search and return home">Clear Search</a>
+                        <% } else { %>
+                            <p class="page-subtitle">
+				<%= metaDesc %>
+                            </p>
+                        <% } %>
+                    </div>
+                </section>
+
+                <section class="grid-listing" aria-label="Template List">
+                    <% if (items.length > 0) { %>
+                        <% items.forEach(item => { %>
+                            <%- include('../partials/public/item-card', { item: item }) %>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="empty-state-box">
+                            <h3 class="empty-state-heading">No Items Found</h3>
+                        </div>
+                    <% } %>
+                </section>
+
+                <%- include('../partials/public/pagination') %>
+            </main>
+
+	        <%- include('../partials/public/footer') %>
+        </div>
+    </div>
+
+<script async src="https://plausible.io/js/pa-y9K5dl_le_OuS8RL99mRg.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+
+</body>
+</html>

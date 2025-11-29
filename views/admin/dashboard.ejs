@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard // Admin</title>
+    <%- include('../partials/public/assets') %>
+</head>
+<body class="app-body">
+    <%- include('../partials/admin/header') %>
+    
+    <div class="admin-container">
+        
+        <section class="admin-section-card">
+            <h2 class="admin-section-title">
+                <i class="fa-solid fa-plus-circle text-brand mr-2" aria-hidden="true"></i> Add New Item
+            </h2>
+            
+            <form action="/admin/items/add" method="POST" class="admin-form-row">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="admin-form-group-relative">
+                    <label for="item-name" class="sr-only">Template Name</label>
+                    <input 
+                        type="text" 
+                        id="item-name"
+                        name="name" 
+                        placeholder="TEMPLATE NAME..." 
+                        required 
+                        class="admin-input-text"
+                    >
+                </div>
+                <button type="submit" class="admin-btn-primary">
+                    Create & Edit
+                </button>
+            </form>
+        </section>
+        
+        <section id="items-list">
+            <h2 class="admin-list-header">
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Digital Inventory
+            </h2>
+
+            <div class="admin-item-grid">
+                <% if (items.length > 0) { %>
+                    <% items.forEach(item => { %>
+                        
+                        <article class="admin-item-row item-row">
+                            
+                            <div class="admin-item-left">
+                                <div class="admin-item-avatar" aria-hidden="true">
+                                    <%= item.name.charAt(0).toUpperCase() %>
+                                </div>
+                                
+                                <div>
+                                    <h3 class="admin-item-name"><%= item.name %></h3>
+                                    <div class="admin-item-meta">
+                                        <code class="admin-item-slug">/<%= item.slug %></code>
+                                        
+                                        <% 
+                                            const cat = locals.categories ? categories.find(c => c.id === item.categoryId) : null;
+                                            if (cat) {
+                                        %>
+                                            <span class="admin-item-cat-badge"><%= cat.name %></span>
+                                        <% } else { %>
+                                            <span class="admin-item-no-cat">No Cat</span>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="admin-item-actions">
+                                
+                                <div class="admin-actions-default default-actions">
+                                    <a href="/item/<%= item.slug %>" target="_blank" class="admin-btn-view">
+                                        <i class="fa-solid fa-eye mr-1" aria-hidden="true"></i> View
+                                    </a>
+                                    <a href="/admin/item/<%= item.id %>/manage" class="admin-btn-edit">
+                                        <i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i> Edit
+                                    </a>
+                                    <button type="button" class="admin-btn-delete delete-init" aria-label="Delete <%= item.name %>">
+                                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="admin-confirm-box confirm-actions" aria-live="polite">
+                                    <span class="admin-confirm-text">SURE?</span>
+                                    
+                                    <form action="/admin/items/delete/<%= item.id %>" method="POST" class="inline">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button type="submit" class="admin-btn-confirm-yes">Yes</button>
+                                    </form>
+                                    
+                                    <button type="button" class="admin-btn-confirm-no delete-cancel">No</button>
+                                </div>
+                            </div>
+                        </article>
+                    <% }) %>
+                <% } else { %>
+                    <div class="admin-empty-state">
+                        Database Empty. Use the form above to create your first item.
+                    </div>
+                <% } %>
+            </div>
+        </section>
+    </div>
+    
+    <script src="/js/admin.js"></script>
+</body>
+</html>

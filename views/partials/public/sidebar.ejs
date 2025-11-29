@@ -1,0 +1,46 @@
+<aside class="sidebar-container" role="complementary" aria-label="Sidebar">
+    <div>
+        <h2 id="sidebar-categories" class="sidebar-heading">
+            Categories
+        </h2>
+
+        <nav aria-labelledby="sidebar-categories">
+            <ul class="space-y-2">
+                <li>
+                    <% 
+                        const isHome = (typeof paginationBase !== 'undefined' && (paginationBase === '/' || paginationBase === '')) 
+                                       || (typeof currentPath !== 'undefined' && currentPath === '/');
+                    %>
+                    <a href="/" class="<%= isHome ? 'sidebar-link-active' : 'sidebar-link-inactive' %>" aria-current="<%= isHome ? 'page' : 'false' %>">
+                        <i class="fa-solid fa-layer-group w-5 text-center" aria-hidden="true"></i>
+                        <span class="font-bold">All Templates</span>
+                    </a>
+                </li>
+                
+                <% if(locals.categories && categories.length > 0) { %>
+                    <li class="sidebar-separator" role="separator"></li>
+                    
+                    <% 
+                        const sortedCategories = [...categories].sort((a, b) => 
+                            a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+                        );
+
+                        sortedCategories.forEach(cat => { 
+                            const isCatActive = (locals.category && category.slug === cat.slug) || (locals.currentCategory && currentCategory.slug === cat.slug);
+                    %>
+                        <li>
+                            <a href="/category/<%= cat.slug %>" class="<%= isCatActive ? 'sidebar-link-active' : 'sidebar-link-inactive' %>" aria-current="<%= isCatActive ? 'page' : 'false' %>">
+                                <i class="<%= cat.icon || 'fa-solid fa-folder' %> w-5 text-center" aria-hidden="true"></i>
+                                <span class="font-bold"><%= cat.name %></span>
+                            </a>
+                        </li>
+                    <% }) %>
+                <% } %>
+            </ul>
+        </nav>
+    </div>
+
+    <div class="sidebar-footer">
+        <p>&copy; <%= new Date().getFullYear() %> Free Templates by fris</p>
+    </div>
+</aside>

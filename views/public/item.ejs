@@ -1,0 +1,334 @@
+<%
+    const siteUrl = "https://free-templates.net";
+    const currentUrl = `${siteUrl}/item/${item.slug}`;
+    const mainImage =
+        item.images && item.images.length > 0
+            ? `${siteUrl}${item.images[0]}`
+            : `${siteUrl}/images/placeholder.jpg`;
+
+    const created =
+        item.createdAt || item.created_at || item.created || item.createdOn || null;
+
+    const shortDesc = item.title ? item.title : `Download ${item.name} for free.`;
+    const metaDesc = `Download ${item.name} - ${shortDesc} A free, responsive Tailwind CSS template suitable for personal and commercial projects.`;
+
+    const isHtml = item.filePath && item.filePath.endsWith(".html");
+    const previewUrl = `/item/${item.slug}/preview`;
+%>
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title><%= item.name %> // Free Templates</title>
+
+        <meta name="description" content="<%= metaDesc %>" />
+        <link rel="canonical" href="<%= currentUrl %>" />
+        <meta name="robots" content="index, follow" />
+        <meta
+            name="keywords"
+            content="<%= item.tags ? item.tags.join(', ') : '' %>, tailwind css, html template, free download"
+        />
+
+        <meta property="og:type" content="product" />
+        <meta property="og:url" content="<%= currentUrl %>" />
+        <meta property="og:title" content="<%= item.name %> // Free Templates" />
+        <meta property="og:description" content="<%= metaDesc %>" />
+        <meta property="og:image" content="<%= mainImage %>" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="<%= item.name %> // Free Templates" />
+        <meta name="twitter:description" content="<%= metaDesc %>" />
+        <meta name="twitter:image" content="<%= mainImage %>" />
+
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org/",
+                "@type": "Product",
+                "name": "<%= item.name %>",
+                "image": [
+                    "<%= mainImage %>"
+                    <% if (item.images && item.images.length > 1) { %>,
+                    "<%= siteUrl %><%= item.images[1] %>"
+                    <% } %>
+                ],
+                "description": "<%= metaDesc %>",
+                "brand": {
+                    "@type": "Brand",
+                    "name": "Free Templates"
+                },
+                "offers": {
+                    "@type": "Offer",
+                    "url": "<%= currentUrl %>",
+                    "priceCurrency": "USD",
+                    "price": "0.00",
+                    "availability": "https://schema.org/InStock",
+                    "itemCondition": "https://schema.org/NewCondition"
+                },
+                "category": "<%= currentCategory ? currentCategory.name : 'Web Template' %>"
+            }
+        </script>
+
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Home",
+                        "item": "<%= siteUrl %>"
+                    }
+                    <% if (currentCategory) { %>
+                    ,{
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "<%= currentCategory.name %>",
+                        "item": "<%= siteUrl %>/category/<%= currentCategory.slug %>"
+                    }
+                    <% } %>
+                    ,{
+                        "@type": "ListItem",
+                        "position": <%= currentCategory ? 3 : 2 %>,
+                        "name": "<%= item.name %>",
+                        "item": "<%= currentUrl %>"
+                    }
+                ]
+            }
+        </script>
+
+        <%- include('../partials/public/assets') %>
+    </head>
+    <body class="app-body">
+        <div class="layout-wrapper">
+            <%- include('../partials/public/sidebar') %>
+
+            <div class="content-column">
+                <%- include('../partials/public/header') %>
+
+                <main class="main-container">
+                    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+                        <a href="/" class="breadcrumb-link">Home</a>
+                        <span class="breadcrumb-separator" aria-hidden="true">/</span>
+
+                        <% if (currentCategory) { %>
+                            <a href="/category/<%= currentCategory.slug %>" class="breadcrumb-link">
+                                <%= currentCategory.name %>
+                            </a>
+                        <% } else { %>
+                            <span class="text-gray-600">Uncategorized</span>
+                        <% } %>
+
+                        <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                        <span class="breadcrumb-current" aria-current="page">
+                            <%= item.name %>
+                        </span>
+                    </nav>
+
+                    <div class="item-layout-grid">
+                        <section class="item-col-left" aria-label="Image Gallery">
+                            <div class="item-main-img-box">
+                                <% if (item.images && item.images.length > 0) { %>
+                                    <img
+                                        src="<%= item.images[0] %>"
+                                        alt="Main preview of <%= item.name %> template"
+                                        class="item-main-img"
+                                        id="main-image"
+                                    />
+                                <% } else { %>
+                                    <div class="item-no-preview">
+                                        <span class="item-no-preview-text">No Preview Available</span>
+                                    </div>
+                                <% } %>
+                            </div>
+
+                            <% if (item.content && item.content.trim().length > 0) { %>
+                                <div class="item-sidebar-card">
+                                    <div class="item-prose">
+                                        <%- markdown(item.content) %>
+                                    </div>
+                                </div>
+                            <% } %>
+
+                            <% if (item.images && item.images.length > 1) { %>
+                                <div class="item-thumb-grid" role="list">
+                                    <% item.images.forEach((img, index) => { %>
+                                        <a
+                                            href="<%= img %>"
+                                            class="item-thumb-trigger thumb-trigger"
+                                            aria-label="View screenshot <%= index + 1 %>"
+                                        >
+                                            <img
+                                                src="<%= img %>"
+                                                alt="Screenshot <%= index + 1 %>"
+                                                class="item-thumb-img"
+                                            />
+                                        </a>
+                                    <% }) %>
+                                </div>
+                            <% } %>
+                        </section>
+
+                        <aside class="item-col-right">
+                            <div class="item-sidebar-card">
+                                <% if (created) { %>
+                                    <p class="text-xs text-gray-700 mb-3">
+                                        <i class="fa-regular fa-calendar mr-1" aria-hidden="true"></i>
+                                        <%= formatDateTime(item.createdAt ?? item.created_at ?? item.created ?? item.createdOn) %>
+                                    </p>
+                                <% } %>
+
+                                <h1 class="item-h1"><%= item.name %></h1>
+
+                                <% if (item.title && item.title !== item.name) { %>
+                                    <h2 class="item-h2"><%= item.title %></h2>
+                                <% } %>
+
+                                <div class="item-tag-list" aria-label="Categories and Tags">
+                                    <% if (currentCategory) { %>
+                                        <a
+                                            href="/category/<%= currentCategory.slug %>"
+                                            class="item-tag-pill"
+                                            aria-label="Category: <%= currentCategory.name %>"
+                                        >
+                                            <i class="fa-solid fa-folder text-[10px]" aria-hidden="true"></i>
+                                            <%= currentCategory.name %>
+                                        </a>
+                                    <% } %>
+
+                                    <% if (item.tags && item.tags.length > 0) { %>
+                                        <% item.tags.forEach(tag => { %>
+                                            <a
+                                                href="/tag/<%= encodeURIComponent(tag) %>"
+                                                class="item-tag-pill"
+                                                aria-label="Tag: <%= tag %>"
+                                            >
+                                                <i class="fa-solid fa-hashtag text-[10px]" aria-hidden="true"></i>
+                                                <%= tag %>
+                                            </a>
+                                        <% }) %>
+                                    <% } %>
+                                </div>
+
+                                <div class="mt-6 space-y-3">
+                                    <% if (item.filePath) { %>
+                                        <a
+                                            href="/item/<%= item.slug %>/download"
+                                            rel="nofollow"
+                                            class="item-btn-download"
+                                            aria-label="Download <%= item.name %>"
+                                        >
+                                            <i class="fa-solid fa-download" aria-hidden="true"></i>
+                                            <span>Download Now</span>
+                                        </a>
+                                    <% } else { %>
+                                        <button disabled class="item-btn-disabled" aria-disabled="true">
+                                            <i class="fa-solid fa-ban" aria-hidden="true"></i>
+                                            <span>Unavailable</span>
+                                        </button>
+                                    <% } %>
+
+                                    <% if (isHtml) { %>
+                                        <a
+                                            href="<%= previewUrl %>"
+                                            target="_blank"
+                                            rel="nofollow"
+                                            class="item-btn-preview"
+                                            aria-label="Live preview of <%= item.name %>"
+                                        >
+                                            <i class="fa-solid fa-desktop" aria-hidden="true"></i>
+                                            Live Preview
+                                        </a>
+                                    <% } else if (item.externalLink) { %>
+                                        <a
+                                            href="<%= item.externalLink %>"
+                                            target="_blank"
+                                            rel="nofollow"
+                                            class="item-btn-preview"
+                                            aria-label="External preview of <%= item.name %>"
+                                        >
+                                            <i class="fa-solid fa-external-link-alt" aria-hidden="true"></i>
+                                            External Preview
+                                        </a>
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <div class="item-sidebar-card">
+                                <div class="license-wrapper">
+                                    <div class="item-license-icon" aria-hidden="true">
+                                        <i class="fa-solid fa-hand-holding-dollar text-black"></i>
+                                    </div>
+                                    <p class="item-license-text">
+                                        This template is completely free for personal and commercial
+                                        use. No attribution required.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="item-sidebar-card">
+                                <h2 class="item-section-title">Features</h2>
+
+                                <div class="item-feature-grid">
+                                    <div class="item-feature-row">
+                                        <span class="item-feature-icon" aria-hidden="true">
+                                            <i class="fa-solid fa-check"></i>
+                                        </span>
+                                        <span class="font-bold">Tailwind CSS</span>
+                                    </div>
+                                    <div class="item-feature-row">
+                                        <span class="item-feature-icon" aria-hidden="true">
+                                            <i class="fa-solid fa-file-code"></i>
+                                        </span>
+                                        <span class="font-bold">Single HTML file</span>
+                                    </div>
+                                    <div class="item-feature-row">
+                                        <span class="item-feature-icon" aria-hidden="true">
+                                            <i class="fa-solid fa-ruler-combined"></i>
+                                        </span>
+                                        <span class="font-bold">Fully Responsive</span>
+                                    </div>
+                                    <div class="item-feature-row">
+                                        <span class="item-feature-icon" aria-hidden="true">
+                                            <i class="fa-solid fa-palette"></i>
+                                        </span>
+                                        <span class="font-bold">Minimal Style</span>
+                                    </div>
+                                    <div class="item-feature-row">
+                                        <span class="item-feature-icon" aria-hidden="true">
+                                            <i class="fa-solid fa-bolt"></i>
+                                        </span>
+                                        <span class="font-bold">Lightweight &amp; Fast</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+
+                    <%- include('../partials/public/item-preview', {
+                        item: item,
+                        isHtml: isHtml,
+                        previewUrl: previewUrl
+                    }) %>
+                </main>
+
+                <%- include('../partials/public/footer') %>
+            </div>
+        </div>
+
+        <script>
+            document.querySelectorAll(".thumb-trigger").forEach((thumb) => {
+                thumb.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const main = document.getElementById("main-image");
+                    if (main) main.src = thumb.getAttribute("href");
+                });
+            });
+        </script>
+
+    </body>
+</html>

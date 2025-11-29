@@ -1,0 +1,100 @@
+<% 
+    const siteUrl = 'https://free-templates.net'; 
+    const currentUrl = `${siteUrl}/category/${category.slug}`;
+    const metaDesc = `Download free ${category.name} templates. High-quality, open-source HTML layouts built with Tailwind CSS.`;
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= category.name %> // Free Templates</title>
+    
+    <meta name="description" content="<%= metaDesc %>">
+    <link rel="canonical" href="<%= currentUrl %>" />
+    <meta name="robots" content="index, follow" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="<%= currentUrl %>" />
+    <meta property="og:title" content="<%= category.name %> // Free Templates" />
+    <meta property="og:description" content="<%= metaDesc %>" />
+    <meta property="og:image" content="<%= siteUrl %>/images/og-cat-<%= category.slug %>.jpg" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="<%= category.name %> // Free Templates" />
+    <meta name="twitter:description" content="<%= metaDesc %>" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "<%= category.name %> Templates",
+      "url": "<%= currentUrl %>"
+    }
+    </script>
+
+    <%- include('../partials/public/assets') %>
+</head>
+<body class="app-body">
+    <div class="layout-wrapper">
+        
+        <%- include('../partials/public/sidebar') %>
+
+        <div class="content-column">
+            
+            <%- include('../partials/public/header') %>
+
+            <main class="main-container">
+                
+                <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+                    <a href="/" class="breadcrumb-link">Home</a>
+                    <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                    <span class="text-gray-600">Category</span>
+                    <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                    <span class="text-brand" aria-current="page"><%= category.name %></span>
+                </nav>
+
+                <section class="mb-8" aria-labelledby="category-heading">
+                    <div class="archive-header-card">
+                        <div class="archive-icon-box" aria-hidden="true">
+                            <i class="<%= category.icon %>"></i>
+                        </div>
+                        <div>
+                            <h1 id="category-heading" class="archive-title">
+                                <%= category.name %>
+                            </h1>
+                            <p class="archive-subtitle">Category Archive</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="grid-listing" aria-label="Template List">
+                    <% if (items.length > 0) { %>
+                        <% items.forEach(item => { %>
+                            <%- include('../partials/public/item-card', { item: item, activeCategorySlug: category.slug }) %>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="empty-state-box">
+                            <div class="empty-state-icon" aria-hidden="true"><i class="fa-solid fa-ghost"></i></div>
+                            <h3 class="empty-state-text">No items found in this category.</h3>
+                        </div>
+                    <% } %>
+                </section>
+
+                <%- include('../partials/public/pagination') %>
+            </main>
+
+	        <%- include('../partials/public/footer') %>
+
+        </div>
+    </div>
+
+<script async src="https://plausible.io/js/pa-y9K5dl_le_OuS8RL99mRg.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+
+
+</body>
+</html>
