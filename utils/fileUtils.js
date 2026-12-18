@@ -1,15 +1,15 @@
-const fs = require('fs/promises');
-const path = require('path');
+const fs = require("fs/promises");
+const path = require("path");
 
-const imagesDir = path.join(__dirname, '..', 'public', 'uploads', 'images');
-const filesDir = path.join(__dirname, '..', 'public', 'uploads', 'files');
+const imagesDir = path.join(__dirname, "..", "public", "uploads", "images");
+const filesDir = path.join(__dirname, "..", "public", "uploads", "files");
 
 const unlinkQuietly = async (fullPath) => {
   try {
     await fs.unlink(fullPath);
   } catch (error) {
-    if (error.code !== 'ENOENT') {
-        console.error(`Failed to delete file ${fullPath}:`, error);
+    if (error.code !== "ENOENT") {
+      console.error(`Failed to delete file ${fullPath}:`, error);
     }
   }
 };
@@ -36,7 +36,7 @@ const cleanupUploadedFiles = async (files) => {
 };
 
 module.exports = {
-    deleteImage,
-    deleteProductFile,
-    cleanupUploadedFiles
+  deleteImage,
+  deleteProductFile,
+  cleanupUploadedFiles,
 };

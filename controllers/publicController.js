@@ -1,8 +1,8 @@
-const path = require('path');
-const asyncHandler = require('express-async-handler');
-const itemService = require('../services/itemService');
-const categoryService = require('../services/categoryService');
-const { renderMarkdown } = require('../utils/markdown');
+const path = require("path");
+const asyncHandler = require("express-async-handler");
+const itemService = require("../services/itemService");
+const categoryService = require("../services/categoryService");
+const { renderMarkdown } = require("../utils/markdown");
 
 const ITEMS_PER_PAGE = parseInt(process.env.ITEMS_PER_PAGE) || 9;
 
@@ -15,22 +15,24 @@ const enrichItems = async (items) => {
 
     return {
       ...item,
-      thumbnail:
-        item.images && item.images.length > 0 ? item.images[0] : null,
+      thumbnail: item.images && item.images.length > 0 ? item.images[0] : null,
       category: category,
     };
   });
 };
 
 const getPageNumber = (req) => {
-  return Math.max(1, parseInt(req.params.page) || parseInt(req.query.page) || 1);
+  return Math.max(
+    1,
+    parseInt(req.params.page) || parseInt(req.query.page) || 1,
+  );
 };
 
 const showHome = asyncHandler(async (req, res) => {
   const rawSearch = [].concat(req.query.search)[0];
-  if (typeof rawSearch === 'string' && rawSearch) {
+  if (typeof rawSearch === "string" && rawSearch) {
     const cleanQuery = rawSearch.trim();
-    if (!cleanQuery) return res.redirect('/');
+    if (!cleanQuery) return res.redirect("/");
     return res.redirect(`/search/${encodeURIComponent(cleanQuery)}`);
   }
 
@@ -39,19 +41,19 @@ const showHome = asyncHandler(async (req, res) => {
   const result = await itemService.getPublicItems({
     page,
     limit: ITEMS_PER_PAGE,
-    search: '',
+    search: "",
   });
 
   result.data = await enrichItems(result.data);
   const categories = await categoryService.getAllCategories();
 
-  res.render('public/index', {
+  res.render("public/index", {
     items: result.data,
     pagination: result.meta,
     categories,
-    searchQuery: '',
-    pageTitle: 'All Templates',
-    paginationBase: '',
+    searchQuery: "",
+    pageTitle: "All Templates",
+    paginationBase: "",
   });
 });
 
@@ -68,7 +70,7 @@ const showSearch = asyncHandler(async (req, res) => {
   result.data = await enrichItems(result.data);
   const categories = await categoryService.getAllCategories();
 
-  res.render('public/index', {
+  res.render("public/index", {
     items: result.data,
     pagination: result.meta,
     categories,
@@ -86,9 +88,9 @@ const showCategoryArchive = asyncHandler(async (req, res) => {
   const category = categories.find((c) => c.slug === slug);
 
   if (!category) {
-    return res.status(404).render('public/404', {
-      title: 'Category Not Found',
-      message: 'Category does not exist.',
+    return res.status(404).render("public/404", {
+      title: "Category Not Found",
+      message: "Category does not exist.",
     });
   }
 
@@ -100,7 +102,7 @@ const showCategoryArchive = asyncHandler(async (req, res) => {
 
   result.data = await enrichItems(result.data);
 
-  res.render('public/category', {
+  res.render("public/category", {
     category,
     items: result.data,
     pagination: result.meta,
@@ -122,7 +124,7 @@ const showTagArchive = asyncHandler(async (req, res) => {
   result.data = await enrichItems(result.data);
   const categories = await categoryService.getAllCategories();
 
-  res.render('public/tag', {
+  res.render("public/tag", {
     tag,
     items: result.data,
     pagination: result.meta,
@@ -136,8 +138,8 @@ const showItem = asyncHandler(async (req, res) => {
   const item = await itemService.getItemBySlug(slug);
 
   if (!item) {
-    return res.status(404).render('public/404', {
-      title: '404 - Item Not Found',
+    return res.status(404).render("public/404", {
+      title: "404 - Item Not Found",
       message: `Item '${slug}' not found.`,
     });
   }
@@ -149,7 +151,7 @@ const showItem = asyncHandler(async (req, res) => {
     ? categories.find((c) => c.id === item.categoryId)
     : null;
 
-  res.render('public/item', {
+  res.render("public/item", {
     item,
     categories,
     currentCategory,
@@ -161,12 +163,15 @@ const showPreview = asyncHandler(async (req, res) => {
   const { slug } = req.params;
   const item = await itemService.getItemBySlug(slug);
 
-  if (!item || !item.filePath || !item.filePath.endsWith('.html')) {
+  if (!item || !item.filePath || !item.filePath.endsWith(".html")) {
     return res.redirect(`/item/${encodeURIComponent(slug)}`);
   }
 
-  const fullPath = path.join(__dirname, '..', 'public', item.filePath);
-  res.setHeader('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-forms allow-modals');
+  const fullPath = path.join(__dirname, "..", "public", item.filePath);
+  res.setHeader(
+    "Content-Security-Policy",
+    "sandbox allow-scripts allow-popups allow-forms allow-modals",
+  );
   res.sendFile(fullPath);
 });
 
@@ -176,7 +181,7 @@ const downloadItem = asyncHandler(async (req, res) => {
 
   if (!item || !item.filePath) return res.sendStatus(404);
 
-  const fullPath = path.join(__dirname, '..', 'public', item.filePath);
+  const fullPath = path.join(__dirname, "..", "public", item.filePath);
 
   res.download(fullPath, `${item.slug}${path.extname(item.filePath)}`);
 });

@@ -1,13 +1,11 @@
-const { v4: uuidv4 } = require('uuid');
-const path = require('path');
-const fs = require('fs/promises');
-const db = require('../utils/db');
-const { deleteImage, deleteProductFile } = require('../utils/fileUtils');
-const { slugify, uniqueSlug } = require('../utils/slug');
-const { getPort } = require('../utils/config');
-const { isAllowedScreenshotRequest } = require('../utils/networkGuard');
-
-
+const { v4: uuidv4 } = require("uuid");
+const path = require("path");
+const fs = require("fs/promises");
+const db = require("../utils/db");
+const { deleteImage, deleteProductFile } = require("../utils/fileUtils");
+const { slugify, uniqueSlug } = require("../utils/slug");
+const { getPort } = require("../utils/config");
+const { isAllowedScreenshotRequest } = require("../utils/networkGuard");
 
 class ValidationError extends Error {}
 
@@ -17,23 +15,24 @@ const normalizeItem = (item) => {
   if (!item) return null;
   return {
     ...item,
-    tags: typeof item.tags === 'string' ? JSON.parse(item.tags) : item.tags,
-    images: typeof item.images === 'string' ? JSON.parse(item.images) : item.images,
+    tags: typeof item.tags === "string" ? JSON.parse(item.tags) : item.tags,
+    images:
+      typeof item.images === "string" ? JSON.parse(item.images) : item.images,
   };
 };
 
 const getAllItems = async () => {
-  const items = await db('items').select('*').orderBy('updated_at', 'desc');
+  const items = await db("items").select("*").orderBy("updated_at", "desc");
   return items.map(normalizeItem);
 };
 
 const getItemById = async (id) => {
-  const item = await db('items').where({ id }).first();
+  const item = await db("items").where({ id }).first();
   return normalizeItem(item);
 };
 
 const getItemBySlug = async (slug) => {
-  const item = await db('items').where({ slug }).first();
+  const item = await db("items").where({ slug }).first();
   return normalizeItem(item);
 };
 
@@ -43,11 +42,11 @@ const createItem = async (name) => {
   const newItem = {
     id: uuidv4(),
     name,
-    slug: await uniqueSlug(db, 'items', slugify(name, 'item')),
+    slug: await uniqueSlug(db, "items", slugify(name, "item")),
     categoryId: null,
     tags: JSON.stringify([]),
     title: name,
-    content: '',
+    content: "",
     images: JSON.stringify([]),
     filePath: null,
     externalLink: null,
@@ -55,12 +54,12 @@ const createItem = async (name) => {
     updated_at: now,
   };
 
-  await db('items').insert(newItem);
+  await db("items").insert(newItem);
   return normalizeItem(newItem);
 };
 
 const updateItem = async (id, formData, files) => {
-  const oldItemRaw = await db('items').where({ id }).first();
+  const oldItemRaw = await db("items").where({ id }).first();
   if (!oldItemRaw) return null;
 
   const oldItem = normalizeItem(oldItemRaw);
@@ -75,24 +74,26 @@ const updateItem = async (id, formData, files) => {
     externalLink,
   } = formData || {};
 
-  const name = typeof rawName === 'string' ? rawName.trim() : '';
-  if (!name) throw new ValidationError('Name is required.');
+  const name = typeof rawName === "string" ? rawName.trim() : "";
+  if (!name) throw new ValidationError("Name is required.");
 
   let tags = [];
-  if (typeof tagsString === 'string') {
+  if (typeof tagsString === "string") {
     tags = tagsString
-      .split(',')
-      .map((t) => t.trim().toLowerCase().replace(/\s+/g, '-'))
+      .split(",")
+      .map((t) => t.trim().toLowerCase().replace(/\s+/g, "-"))
       .filter((t) => t.length > 0);
   } else if (Array.isArray(tagsString)) {
     tags = tagsString
-      .map((t) => String(t).trim().toLowerCase().replace(/\s+/g, '-'))
+      .map((t) => String(t).trim().toLowerCase().replace(/\s+/g, "-"))
       .filter((t) => t.length > 0);
   }
 
   const oldImages = oldItem.images || [];
   const requested = existingImages
-    ? (Array.isArray(existingImages) ? existingImages : [existingImages])
+    ? Array.isArray(existingImages)
+      ? existingImages
+      : [existingImages]
     : [];
   const imagesToKeep = requested.filter((img) => oldImages.includes(img));
   const keptSet = new Set(imagesToKeep);
@@ -115,18 +116,18 @@ const updateItem = async (id, formData, files) => {
 
   const updateData = {
     name,
-    slug: await uniqueSlug(db, 'items', slugify(name, 'item'), id),
+    slug: await uniqueSlug(db, "items", slugify(name, "item"), id),
     categoryId: categoryId || null,
     tags: JSON.stringify(tags),
     title: title || name,
-    content: content || '',
+    content: content || "",
     images: JSON.stringify(finalImages),
     filePath: finalFilePath,
     externalLink: externalLink ? externalLink.trim() : null,
     updated_at: new Date(),
   };
 
-  await db('items').where({ id }).update(updateData);
+  await db("items").where({ id }).update(updateData);
 
   await Promise.all(droppedImages.map(deleteImage));
   if (replacedFilePath) {
@@ -137,12 +138,12 @@ const updateItem = async (id, formData, files) => {
 };
 
 const deleteItem = async (id) => {
-  const itemRaw = await db('items').where({ id }).first();
+  const itemRaw = await db("items").where({ id }).first();
   if (!itemRaw) return;
 
   const item = normalizeItem(itemRaw);
 
-  await db('items').where({ id }).del();
+  await db("items").where({ id }).del();
 
   if (item.images && item.images.length > 0) {
     await Promise.all(item.images.map(deleteImage));
@@ -157,13 +158,14 @@ const getPublicItems = async (options = {}) => {
   const { limit, search, tag, categoryId } = options;
   const page = Math.max(1, parseInt(options.page) || 1);
 
-  const query = db('items');
+  const query = db("items");
 
   if (search) {
     const pattern = `%${escapeLike(search.toLowerCase())}%`;
     query.where((builder) => {
-      builder.whereRaw("name LIKE ? ESCAPE '\\'", [pattern])
-             .orWhereRaw("tags LIKE ? ESCAPE '\\'", [pattern]);
+      builder
+        .whereRaw("name LIKE ? ESCAPE '\\'", [pattern])
+        .orWhereRaw("tags LIKE ? ESCAPE '\\'", [pattern]);
     });
   }
 
@@ -175,11 +177,11 @@ const getPublicItems = async (options = {}) => {
     query.whereRaw("tags LIKE ? ESCAPE '\\'", [`%"${escapeLike(tag)}"%`]);
   }
 
-  const countResult = await query.clone().count('id as total').first();
+  const countResult = await query.clone().count("id as total").first();
   const totalItems = countResult.total || 0;
   const totalPages = Math.ceil(totalItems / limit);
 
-  query.orderBy('created_at', 'desc');
+  query.orderBy("created_at", "desc");
 
   const offset = (page - 1) * limit;
   const itemsRaw = await query.limit(limit).offset(offset);
@@ -199,21 +201,21 @@ const getPublicItems = async (options = {}) => {
 };
 
 const generateScreenshot = async (id) => {
-  const itemRaw = await db('items').where({ id }).first();
-  if (!itemRaw) throw new Error('Item not found');
+  const itemRaw = await db("items").where({ id }).first();
+  if (!itemRaw) throw new Error("Item not found");
 
   const item = normalizeItem(itemRaw);
 
-  if (!item.filePath || !item.filePath.endsWith('.html')) {
-    throw new Error('No HTML file available to generate screenshot');
+  if (!item.filePath || !item.filePath.endsWith(".html")) {
+    throw new Error("No HTML file available to generate screenshot");
   }
 
-  const puppeteer = require('puppeteer');
+  const puppeteer = require("puppeteer");
 
   const origin = `http://127.0.0.1:${getPort()}`;
   const sourceUrl = `${origin}${item.filePath}`;
 
-  const destDir = path.join(__dirname, '..', 'public', 'uploads', 'images');
+  const destDir = path.join(__dirname, "..", "public", "uploads", "images");
   const filename = `${uuidv4()}`;
 
   try {
@@ -225,7 +227,7 @@ const generateScreenshot = async (id) => {
     try {
       const page = await browser.newPage();
       await page.setRequestInterception(true);
-      page.on('request', (request) => {
+      page.on("request", (request) => {
         if (isAllowedScreenshotRequest(request.url(), origin)) {
           request.continue();
         } else {
@@ -233,7 +235,7 @@ const generateScreenshot = async (id) => {
         }
       });
       await page.setViewport({ width: 1280, height: 1024 });
-      await page.goto(sourceUrl, { waitUntil: 'load' });
+      await page.goto(sourceUrl, { waitUntil: "load" });
       await new Promise((resolve) => setTimeout(resolve, 1000));
       await page.screenshot({ path: path.join(destDir, `${filename}.png`) });
     } finally {
@@ -244,18 +246,19 @@ const generateScreenshot = async (id) => {
 
     const updatedImages = [newImagePath, ...item.images];
 
-    await db('items')
+    await db("items")
       .where({ id })
       .update({
         images: JSON.stringify(updatedImages),
-        updated_at: new Date()
+        updated_at: new Date(),
       });
 
     return updatedImages;
-
   } catch (error) {
-    console.error('Screenshot Generation Failed:', error);
-    throw new Error('Failed to generate screenshot. Ensure the app is running locally.');
+    console.error("Screenshot Generation Failed:", error);
+    throw new Error(
+      "Failed to generate screenshot. Ensure the app is running locally.",
+    );
   }
 };
 
